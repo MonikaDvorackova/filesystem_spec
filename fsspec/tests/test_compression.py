@@ -172,3 +172,17 @@ def test_snappy_compression(tmpdir):
         str(tmp_path / "out.snappy"), mode="rt", compression="snappy"
     ) as infile:
         assert infile.read() == tdat
+
+
+def test_register_compression_with_generator(monkeypatch):
+    monkeypatch.setattr("fsspec.compression.compr", compr.copy())
+    monkeypatch.setattr("fsspec.utils.compressions", compressions.copy())
+    def callback(f, **kwargs):
+        return f
+
+    register_compression("generator_codec", callback, (x for x in ["gc1", "gc2"]))
+    assert infer_compression("a.gc1") == "generator_codec"
+    assert infer_compression("a.gc2") == "generator_codec"
+    with pytest.raises(ValueError):
+        register_compression("conflict", callback, (x for x in ["gc3", "gc1"]))
+    assert infer_compression("a.gc3") is None
