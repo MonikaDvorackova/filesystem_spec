@@ -72,6 +72,9 @@ class DirCache(MutableMapping):
         self._times.clear()
 
     def __len__(self):
+        if self.listings_expiry_time is not None:
+            # Iteration removes expired entries without promoting LRU entries.
+            return sum(1 for _ in self)
         return len(self._cache)
 
     def __contains__(self, item):
