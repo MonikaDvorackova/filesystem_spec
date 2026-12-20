@@ -130,3 +130,19 @@ def test_dircache_views_after_reads(max_paths, listings_expiry_time, view):
 
     assert list(getattr(dc, view)()) == expected
     assert list(dc) == keys
+
+
+@pytest.mark.parametrize("max_paths", [None, 3])
+def test_dircache_length_excludes_expired_entries(monkeypatch, max_paths):
+    now = 0
+    monkeypatch.setattr("fsspec.dircache.time.time", lambda: now)
+    dc = DirCache(listings_expiry_time=5, max_paths=max_paths)
+    dc["expired"] = 1
+    now = 4
+    dc["live"] = 2
+    now = 6
+    assert len(dc) == 1
+    assert list(dc) == ["live"]
+    now = 10
+    assert not dc
+    assert len(dc) == 0
