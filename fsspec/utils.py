@@ -235,9 +235,6 @@ def seek_delimiter(file: IO[bytes], delimiter: bytes, blocksize: int) -> bool:
                 i = full.index(delimiter)
                 file.seek(file.tell() - (len(full) - i) + len(delimiter))
                 return True
-            elif len(current) < blocksize:
-                # end-of-file without delimiter
-                return False
         except (OSError, ValueError):
             pass
         last = full[-len(delimiter) :]
