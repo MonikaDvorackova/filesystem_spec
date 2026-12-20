@@ -38,6 +38,8 @@ def register_compression(name, callback, extensions, force=False):
     """
     if isinstance(extensions, str):
         extensions = [extensions]
+    else:
+        extensions = list(extensions)
 
     # Validate registration
     if name in compr and not force:
