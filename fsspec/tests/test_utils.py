@@ -1095,3 +1095,17 @@ def test_check_contained_rejects_intermediate_symlink_escape(tmp_path, m):
             m.get(rpath, str(dest), **kwargs)
         assert not (dest.parent / "sibling").exists()
         assert not (dest / "plain.txt").exists()
+
+
+@pytest.mark.parametrize("delimiter", [b"\n", b"XYZ"])
+def test_seek_delimiter_with_short_reads(delimiter):
+    class ShortReader(io.BytesIO):
+        def read(self, size=-1):
+            return super().read(min(size, 2))
+
+    f = ShortReader(b"prefix" + delimiter + b"tail")
+    f.seek(1)
+    assert seek_delimiter(f, delimiter, 16)
+    assert f.tell() == len(b"prefix" + delimiter)
+    assert not seek_delimiter(f, delimiter, 16)
+    assert f.tell() == len(f.getvalue())
