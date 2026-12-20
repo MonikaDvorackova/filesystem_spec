@@ -26,6 +26,8 @@ Enhancements
 
 Fixes
 
+- Continue searching for delimiters after a short, non-empty read.
+
 - Honor encoding, error handling and newline options in cached batch text reads,
   closing earlier readers if opening the batch fails.
 
