@@ -26,6 +26,8 @@ Enhancements
 
 Fixes
 
+- Accept one-shot extension iterables when registering a compression codec.
+
 - Honor encoding, error handling and newline options in cached batch text reads,
   closing earlier readers if opening the batch fails.
 
